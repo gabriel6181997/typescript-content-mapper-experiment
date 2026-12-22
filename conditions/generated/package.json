@@ -1,0 +1,23 @@
+{
+  "name": "experiment-generated",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "generate": "pgtyped -c pgtyped.config.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --env-file=.env --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@pgtyped/runtime": "2.6.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@pgtyped/cli": "2.6.0",
+    "@types/node": "^24",
+    "@types/pg": "8.23.1",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "transforms": [
+    {
+      "mode": "sql",
+      "include": "**/*.sql",
+      "emitTemplate": "{{dir}}/{{name}}.queries.ts"
+    }
+  ],
+  "srcDir": "./queries/",
+  "failOnError": true,
+  "camelCaseColumnNames": false,
+  "dbUrl": "postgres://postgres:postgres@localhost:54329/exp_generated"
+}
