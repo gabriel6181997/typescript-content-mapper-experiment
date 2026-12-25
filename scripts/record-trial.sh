@@ -11,6 +11,7 @@
 #   4. results/<試行名>.md を作成（自動で分かる項目は記入済み）
 #   5. results/results.csv に1行追加
 set -Eeuo pipefail
+trap 'echo "エラーで停止しました（${LINENO}行目）" >&2' ERR
 
 NAME="${1:-}"
 if [[ -z "$NAME" ]]; then
@@ -88,7 +89,8 @@ PROJECT_KEY="$(printf '%s' "$TRIAL" | sed 's#[^A-Za-z0-9]#-#g')"
 TRANSCRIPT="$(ls -t "$HOME/.claude/projects/$PROJECT_KEY"/*.jsonl 2>/dev/null | head -n 1 || true)"
 if [[ -n "$TRANSCRIPT" ]]; then
   cp "$TRANSCRIPT" "$RESULTS/$NAME.transcript.jsonl"
-  count() { grep -o "\"command\":\"[^\"]*$1" "$TRANSCRIPT" | wc -l | tr -d ' '; }
+  # 一致が0件だと grep が失敗扱いになり、スクリプトごと止まるため || true を付ける
+  count() { { grep -o "\"command\":\"[^\"]*$1" "$TRANSCRIPT" || true; } | wc -l | tr -d ' '; }
   N_TYPECHECK="$(count 'npm run typecheck')"
   N_TEST="$(count 'npm test')"
   N_GENERATE="$(count 'npm run generate')"
