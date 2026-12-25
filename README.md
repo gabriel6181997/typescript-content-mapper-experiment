@@ -115,10 +115,27 @@ git diff --stat -- test/   # 何も出なければ、テストファイルは変
 
 ### 4. 記録する
 
-- `results/record-template.md` をコピーして、1 回分の記録を書く
-- `results/results.csv` に 1 行追加する
-- 差分を保存する：`git -C ../content-mapper-trials/generated-1 diff > results/generated-1.diff`
-- 記事に載せたいやり取りは、Claude Code の出力からコピーしておく
+Claude Code を終了してから、リポジトリのルートで次を実行します。
+
+```sh
+scripts/record-trial.sh generated-1
+```
+
+このスクリプトは次のことを自動で行います。
+
+- 試行開始時点からの差分を `results/<試行名>.diff` に保存
+- 型チェックとテストを実行して判定し、出力を `results/<試行名>.check.log` に保存
+- Claude Code の会話ログ（`~/.claude/projects/` 内）を `results/<試行名>.transcript.jsonl` にコピーし、型チェック・テスト・再生成を実行した回数を数える
+- 自動で分かる項目を記入した `results/<試行名>.md` を作成
+- `results/results.csv` に 1 行追加
+
+実行後、`results/<試行名>.md` に次の項目を手で追記します。
+
+- モデル名と権限のモード
+- 失敗した場合は、バグごとの結果（`check.log` を見て判断）
+- 記事に載せたいやり取り（会話ログや Claude Code の出力から）
+
+実行回数は会話ログの中のコマンドを数えた推定値です。気になる場合は会話ログで確かめてください。
 
 記録する項目：
 
