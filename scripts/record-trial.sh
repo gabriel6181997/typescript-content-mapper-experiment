@@ -156,8 +156,9 @@ cat > "$RESULTS/$NAME.md" <<EOF
 （再生成に気づいた場面、古い型を信じて誤った修正をした場面などを貼る）
 EOF
 
-echo "[5/5] results/results.csv に追記"
+echo "[5/5] results/results.csv に追記し、モデルと権限のモードを記入"
 echo "${NAME},${METHOD},${BUGS},${N_TYPECHECK},${N_TEST},${REGENERATED},${TEST_CHANGED},${SUCCESS}," >> "$RESULTS/results.csv"
+"$ROOT/scripts/fill-meta.sh" "$NAME"
 
 cat <<EOF
 
@@ -165,7 +166,7 @@ cat <<EOF
   判定：${SUCCESS}（型チェック ${TYPECHECK}／テスト ${TEST}／テストファイルの変更 ${TEST_CHANGED}）
 
 手で追記が必要な項目:
-  - results/${NAME}.md のモデル名・権限のモード
+  - モデル・権限のモードが「記録なし」になっていれば、その項目
   - 失敗した場合は、バグごとの結果（results/${NAME}.check.log を参照）
   - 記事に使えそうなやり取り
 EOF
