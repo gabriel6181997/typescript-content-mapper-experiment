@@ -1,4 +1,4 @@
-# TypeScript Content Mapper 検証リポジトリ
+# Content Mapper 検証リポジトリ
 
 記事「Claude Codeは自分でバグを直せるか？SQLの型定義をTypeScript Content Mapperに移行して検証した」のための検証用リポジトリです。
 
@@ -128,10 +128,18 @@ scripts/record-trial.sh generated-1
 - Claude Code の会話ログ（`~/.claude/projects/` 内）を `results/<試行名>.transcript.jsonl` にコピーし、型チェック・テスト・再生成を実行した回数を数える
 - 自動で分かる項目を記入した `results/<試行名>.md` を作成
 - `results/results.csv` に 1 行追加
+- 会話ログから、モデルと権限のモードを記録ファイルに記入（`scripts/fill-meta.sh`）
+
+`fill-meta.sh` は単独でも使えます。引数なしで実行すると、`results/` のすべての記録ファイルについて、空欄のモデルと権限のモードを埋めます（記入済みの項目は書き換えません）。
+
+```sh
+scripts/fill-meta.sh              # すべての記録ファイル
+scripts/fill-meta.sh generated-1  # 指定した試行だけ
+```
 
 実行後、`results/<試行名>.md` に次の項目を手で追記します。
 
-- モデル名と権限のモード
+- モデルや権限のモードが「記録なし」になっていれば、その項目（画面の表示で確認）
 - 失敗した場合は、バグごとの結果（`check.log` を見て判断）
 - 記事に載せたいやり取り（会話ログや Claude Code の出力から）
 
