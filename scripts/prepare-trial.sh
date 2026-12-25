@@ -6,7 +6,7 @@
 #
 # 試行用フォルダは、このリポジトリの外（既定: ../content-mapper-trials）に作る。
 # Claude Code がこのリポジトリの README（バグの答え）を読めないようにするため。
-set -euo pipefail
+set -Eeuo pipefail
 
 COND="${1:-}"
 if [[ "$COND" != "generated" && "$COND" != "mapper" ]]; then
@@ -32,13 +32,15 @@ if [[ -e "$DEST" ]]; then
   exit 1
 fi
 
-echo "[1/7] 試行用フォルダを作成: $DEST"
+echo "[1/7] 試行用フォルダを作成: ${DEST}"
 cp -R "$SRC" "$DEST"
+# 途中で失敗したら、作りかけの試行用フォルダを消して、同じ試行名でやり直せるようにする
+trap 'echo "失敗したため、作りかけのフォルダを削除しました: ${DEST}" >&2; rm -rf "$DEST"' ERR
 rm -rf "$DEST/node_modules"
 mkdir -p "$DEST/db/migrations"
 cp "$ROOT/db/migrations/001_init.sql" "$DEST/db/migrations/"
 
-echo "[2/7] DB（$DB）を作り直し、マイグレーション 001 とシードを適用"
+echo "[2/7] DB（${DB}）を作り直し、マイグレーション 001 とシードを適用"
 psql_run -d postgres \
   -c "DROP DATABASE IF EXISTS $DB WITH (FORCE);" \
   -c "CREATE DATABASE $DB;"
@@ -65,6 +67,7 @@ psql_run -d "$DB" < "$ROOT/db/migrations/002_update_schema.sql"
 psql_run -d "$DB" < "$ROOT/db/seeds/seed_after_002.sql"
 
 echo "[7/7] git で初期状態を記録"
+trap - ERR
 (
   cd "$DEST"
   git init -q
